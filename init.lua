@@ -35,3 +35,19 @@ require "autocmds"
 vim.schedule(function()
   require "mappings"
 end)
+
+vim.filetype.add({
+  pattern = {
+    [".*%.blade%.php"] = "html", -- Paksa dibaca sebagai HTML agar semua tag langsung berwarna
+  },
+})
+
+-- Autocommand agar parser PHP juga ikut aktif mendampingi HTML
+vim.api.nvim_create_autocmd({ "FileType" }, {
+  pattern = "html",
+  callback = function()
+    if vim.fn.expand("%:e") == "php" then
+      vim.treesitter.start(vim.api.nvim_get_current_buf(), "php")
+    end
+  end,
+})
